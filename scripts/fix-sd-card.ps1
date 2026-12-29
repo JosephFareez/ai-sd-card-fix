@@ -1,20 +1,22 @@
 <#
 .SYNOPSIS
-    Diagnoses and optionally repairs a removable SD card on Windows without formatting.
+    Diagnoses and optionally repairs a removable SD card or flash memory card on Windows without formatting.
 
 .DESCRIPTION
-    Performs the exact diagnostic and repair workflow used to recover a 128 GB exFAT SD card
+    Performs the exact AI-guided diagnostic and repair workflow used to recover a 128 GB exFAT SD card
     showing "Warning / Full Repair Needed" due to volume bitmap corruption:
       1. Lists connected disks, volumes, and partitions (read-only).
       2. Lists top-level directories and runs a read-only `chkdsk <DriveLetter>:` scan.
       3. When `-Repair` is passed, runs `chkdsk <DriveLetter>: /f /x`, verifies health,
          and checks for any recovered fragments in `FOUND.000`.
 
+    Works on SD cards, microSD cards, and USB flash memory drives (exFAT, FAT32, NTFS).
+
 .PARAMETER DriveLetter
-    The drive letter of the SD card (for example, 'E'). If omitted, only lists disks and volumes.
+    The drive letter of the SD card or flash drive (for example, 'E'). If omitted, only lists disks and volumes.
 
 .PARAMETER Repair
-    Runs `chkdsk <DriveLetter>: /f /x` to repair filesystem errors in place.
+    Runs `chkdsk <DriveLetter>: /f /x` to repair filesystem errors in place without formatting.
 
 .EXAMPLE
     .\fix-sd-card.ps1 -DriveLetter E
@@ -48,7 +50,7 @@ Get-Partition | Format-Table DiskNumber, PartitionNumber, DriveLetter, Type,
     @{ N = 'SizeGB'; E = { [math]::Round($_.Size / 1GB, 2) } } -AutoSize
 
 if (-not $DriveLetter) {
-    Write-Host "Tip: Re-run with -DriveLetter <Letter> to inspect an SD card, or add -Repair to fix it." -ForegroundColor Yellow
+    Write-Host "Tip: Re-run with -DriveLetter <Letter> to inspect an SD/flash card, or add -Repair to fix it." -ForegroundColor Yellow
     exit 0
 }
 
