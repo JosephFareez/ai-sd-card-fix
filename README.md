@@ -2,13 +2,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 
-Using AI (**Antigravity**) and Windows PowerShell to safely diagnose and repair corrupted **SD cards, microSD cards, and USB flash memory cards** (`Warning` / `Full Repair Needed` / volume bitmap corruption) **without formatting or losing data**.
+Safely diagnose and repair corrupted **SD cards, microSD cards, and USB flash memory cards** on Windows (`Warning` / `Full Repair Needed` / volume bitmap corruption) **without formatting or losing data** — either by prompting an AI agent (**Antigravity**) or by running the included standalone PowerShell/Batch script directly **without AI**.
 
 ---
 
-## Original Prompt
+## Original Prompt (Using AI)
 
-This repository was created directly from the following prompt:
+This workflow was created directly from the following prompt:
 
 > `fix sd card`
 
@@ -28,23 +28,33 @@ This repository was created directly from the following prompt:
 ├── README.md
 ├── LICENSE
 └── scripts/
-    └── fix-sd-card.ps1         # Safe read-only diagnosis & optional in-place repair for SD / flash memory cards
+    ├── fix-sd-card.ps1         # Standalone PowerShell script (interactive or CLI, no AI needed)
+    └── fix-sd-card.bat         # Double-click Windows launcher for fix-sd-card.ps1
 ```
 
 ---
 
-## Quick Start
+## Fix Without AI (Standalone Script)
 
-### 1. Read-Only Diagnosis (Safe — Makes No Changes)
+You do **not** need an AI agent to use this fix. Just download the repo and run either:
+
+### Option A — Interactive Double-Click (Easiest)
+Double-click **`scripts\fix-sd-card.bat`** (or run `.\scripts\fix-sd-card.ps1` with no arguments). It will:
+1. Automatically list your connected removable SD cards and USB flash drives.
+2. Ask which drive letter to scan (read-only first).
+3. Let you choose to **back up files first**, **repair in place** (`chkdsk /f /x`), or **exit without changes**.
+
+### Option B — PowerShell CLI
 
 ```powershell
+# 1. Read-only diagnosis (safe — makes no changes)
 powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter E
-```
 
-### 2. In-Place Repair (Without Formatting)
-
-```powershell
+# 2. In-place repair without formatting
 powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter E -Repair
+
+# 3. Back up files first, then repair in place
+powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter E -BackupPath "D:\SD_Backup" -Repair
 ```
 
 *(Works for SD cards, microSD cards, and USB flash memory drives formatted with exFAT, FAT32, or NTFS.)*
@@ -60,9 +70,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter 
 
 <div dir="rtl">
 
-## العربية (مصر) — استخدام الذكاء الاصطناعي لإصلاح كروت الميموري والفلاشات (SD / Flash Memory) بدون فورمات
+## العربية (مصر) — إصلاح كروت الميموري والفلاشات (SD / Flash Memory) بالذكاء الاصطناعي أو بالسكربت مباشرة بدون فورمات
 
-استخدام الذكاء الاصطناعي (**Antigravity**) مع سكربت PowerShell خفيف وآمن لفحص وإصلاح **كروت الميموري (SD / microSD) والفلاشات (USB Flash)** على ويندوز لما يظهر تحذير `Warning / Full Repair Needed` بسبب تلف خريطة القرص (Volume Bitmap) **بدون فورمات وبدون حذف أي ملفات**.
+فحص وإصلاح **كروت الميموري (SD / microSD) والفلاشات (USB Flash)** على ويندوز لما يظهر تحذير `Warning / Full Repair Needed` بسبب تلف خريطة القرص (Volume Bitmap) **بدون فورمات وبدون حذف أي ملفات** — سواء باستخدام الذكاء الاصطناعي (**Antigravity**) أو بتشغيل السكربت المرفق مباشرة **بدون الحاجة لذكاء اصطناعي**.
 
 ### البرومبت الأصلي (Original Prompt)
 
@@ -70,21 +80,20 @@ powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter 
 
 *(النص الإنجليزي الأصلي المستخدم في الإنشاء: `fix sd card`)*
 
-### كيف قام الذكاء الاصطناعي بالتشخيص والإصلاح بأمان
-1. **الفحص الآمن** بأوامر `Get-Disk` و `Get-Volume` كشف إن القرص `E:` بنظام `exFAT` حالته `Warning / Full Repair Needed` وفيه 1,075 ملف قابل للقراءة (~3.71 جيجابايت).
-2. **فحص القراءة فقط** بأمر `chkdsk E:` أوضح إن السبب تلف بسيط في خريطة القرص (`volume bitmap`) مع **0 KB قطاعات تالفة** — يعني الكارت سليم مادياً ومش محتاج فورمات.
-3. **الإصلاح الفوري** بأمر `chkdsk E: /f /x` فصل القرص مؤقتاً وصلّح نظام الملفات في ثواني بدون مسح أي ملفات.
-4. **التحقق بعد الإصلاح** أكد إن الحالة رجعت `Healthy / OK` بدون أي أخطاء، وتم استعادة 3 أجزاء مفقودة في `E:\FOUND.000`.
+### الإصلاح بدون ذكاء اصطناعي (السكربت المباشر)
 
-### خطوات التشغيل السريع
-
-1. **فحص آمن بدون أي تعديل:**
+1. **التشغيل السهل (ضغطة مزدوجة):**
+   افتح الملف `scripts\fix-sd-card.bat` — هيعرض لك كروت الميموري والفلاشات المتصلة، ويعمل فحص آمن الأول، ويديك اختيار النسخ الاحتياطي أو الإصلاح الفوري بدون فورمات.
+2. **أو عبر PowerShell مباشرة:**
    ```powershell
+   # فحص آمن بدون أي تعديل:
    powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter E
-   ```
-2. **إصلاح الكارت أو الفلاشة في مكانها بدون فورمات:**
-   ```powershell
+
+   # إصلاح الكارت أو الفلاشة في مكانها بدون فورمات:
    powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter E -Repair
+
+   # نسخ احتياطي أولاً ثم الإصلاح:
+   powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter E -BackupPath "D:\SD_Backup" -Repair
    ```
 
 </div>
