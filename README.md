@@ -6,19 +6,34 @@ Safely diagnose and repair corrupted **SD cards, microSD cards, and USB flash me
 
 ---
 
-## Original Prompt (Using AI)
+## Original Prompt
 
-This workflow was created directly from the following prompt:
+This workflow started from a single prompt:
 
 > `fix sd card`
 
-### How AI Diagnosed & Repaired the Card Safely
-1. **Read-only disk & volume inspection** (`Get-Disk`, `Get-Volume`, `Get-Partition`) identified a 128 GB (`119.08 GB`) exFAT SD card on `E:` (`Realtek PCIE Card Reader`, label `android`) flagged as `Warning` / `Full Repair Needed` with ~3.71 GB across 1,075 readable files.
-2. **Read-only filesystem scan** (`chkdsk E:`) pinpointed the exact cause before touching any data:
-   - `Corruption was found while examining the volume bitmap.`
-   - `0 KB in bad sectors.` (the flash memory hardware is healthy — formatting is not required)
-3. **In-place repair** (`chkdsk E: /f /x`) safely dismounted the volume and repaired the exFAT filesystem in place without deleting any files.
-4. **Post-repair verification** confirmed `HealthStatus: Healthy`, `OperationalStatus: OK`, zero errors on re-scan, and 3 recovered orphaned fragments (~384 KB) saved in `E:\FOUND.000`.
+## Ready-to-Use AI Prompt (Copy & Paste for Any SD Card or USB Flash Drive)
+
+Copy and paste this prompt into **Antigravity** (or any AI assistant with terminal access) to safely diagnose and repair any SD card, microSD card, or USB flash memory drive on Windows without accidental data loss:
+
+```text
+Inspect my connected removable SD cards and USB flash memory drives on Windows safely (read-only first) using Get-Disk, Get-Volume, and Get-Partition.
+1. Identify the removable drive letter, filesystem (exFAT/FAT32/NTFS), health status, and whether files are currently readable.
+2. Run a read-only `chkdsk <DriveLetter>:` scan (without /f) to check for filesystem corruption vs. physical bad sectors.
+3. Do NOT format, clean, or modify the drive automatically. Report the exact diagnosis and ask me whether I want to:
+   (a) back up readable files to another drive first, then repair in place with `chkdsk <DriveLetter>: /f /x`,
+   (b) repair directly in place without backing up, or
+   (c) stop without making changes.
+4. After repairing, re-verify volume health (`Healthy / OK`), check if `FOUND.000` was created, and remind me to safely eject the card.
+```
+
+---
+
+## How AI Diagnoses & Repairs Safely
+1. **Read-only disk & volume inspection** (`Get-Disk`, `Get-Volume`, `Get-Partition`) identifies removable SD / microSD / USB flash drives and checks whether the filesystem is flagged as `Warning` / `Full Repair Needed` while files remain readable.
+2. **Read-only filesystem scan** (`chkdsk E:`) pinpoints the exact cause before touching any data (for example, volume bitmap corruption with `0 KB in bad sectors`, confirming the flash memory hardware is healthy and formatting is unnecessary).
+3. **In-place repair** (`chkdsk E: /f /x`) safely dismounts the volume and repairs filesystem errors in place without deleting user files.
+4. **Post-repair verification** confirms `HealthStatus: Healthy` / `OperationalStatus: OK`, zero errors on re-scan, and reports any recovered orphaned fragments in `FOUND.000`.
 
 ---
 
@@ -79,6 +94,19 @@ powershell -ExecutionPolicy Bypass -File .\scripts\fix-sd-card.ps1 -DriveLetter 
 > إصلاح بطاقة الذاكرة (SD Card).
 
 *(النص الإنجليزي الأصلي المستخدم في الإنشاء: `fix sd card`)*
+
+### برومبت جاهز للنسخ لإصلاح أي بطاقة ذاكرة أو فلاشة بالذكاء الاصطناعي
+
+```text
+افحص بطاقات الذاكرة (SD / microSD) ووحدات الفلاش (USB) المتصلة بنظام ويندوز بطريقة آمنة (قراءة فقط أولاً) باستخدام Get-Disk و Get-Volume و Get-Partition.
+1. حدّد حرف القرص القابل للإزالة، ونظام الملفات (exFAT/FAT32/NTFS)، وحالة الصحة، وهل الملفات قابلة للقراءة حالياً.
+2. شغّل فحصاً للقراءة فقط بأمر `chkdsk <DriveLetter>:` (دون خيار /f) للتحقق من وجود خلل في نظام الملفات مقابل القطاعات التالفة مادياً.
+3. لا تقم بتهيئة القرص أو مسحه أو تعديله تلقائياً؛ اعرض التشخيص الدقيق واسألني هل أريد:
+   (أ) نسخ الملفات القابلة للقراءة احتياطياً أولاً ثم الإصلاح بأمر `chkdsk <DriveLetter>: /f /x`،
+   (ب) الإصلاح المباشر في مكانه دون نسخ احتياطي،
+   (ج) التوقف دون إجراء أي تعديل.
+4. بعد الإصلاح، أعد التحقق من سلامة القرص (`Healthy / OK`)، وتحقق من وجود مجلد `FOUND.000`، وذكّرني بالإخراج الآمن للبطاقة.
+```
 
 ### الإصلاح دون ذكاء اصطناعي (السكربت المباشر)
 
